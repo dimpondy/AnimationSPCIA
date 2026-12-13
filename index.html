@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Animations Physique-Chimie</title>
+<meta name="description" content="Les simulations interactives de physique-chimie du lycée Ella Fitzgerald, classées par domaine.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2b6be4">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Animations PC">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clair, scolaire, efficace — un sommaire qu'on utilise en classe
+   IDEA: un tableau périodique des animations, chaque domaine est une famille d'éléments
+   PICTURE: la grille des familles (symbole, nom, nombre) qui sert aussi de navigation
+   COLOUR and TYPE: blanc + encre profonde, une couleur franche par domaine ; Outfit + Inter
+   LAYOUT: bandeau titre, grille des familles, recherche collante, sections de tuiles-éléments */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131a);--ink:light-dark(#141821,#eef1f6);--mut:light-dark(#5b6272,#9aa3b5);--line:light-dark(#e3e6ec,#262b37);--card:light-dark(#f6f7f9,#171b24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+a{color:inherit}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+html{scroll-padding-top:84px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.band{padding-bottom:12px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+.sub{color:var(--mut);margin:10px 0 0;max-width:62ch}
+.total{font:600 15px Inter,sans-serif;color:var(--mut)}
+.total b{font:700 clamp(32px,4vw,44px)/1 Outfit,sans-serif;color:var(--ink);display:block}
+.fam{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:28px}
+.fam a{display:grid;grid-template-rows:auto 1fr auto;min-height:124px;padding:12px 14px;border-radius:10px;text-decoration:none;background:var(--c);color:#fff;position:relative;transition:transform .15s}
+.fam a:hover,.fam a:focus-visible{transform:translateY(-3px)}
+.fam a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.fam .n{font:600 13px Inter,sans-serif;opacity:.9}
+.fam .s{font:700 40px/1 Outfit,sans-serif;align-self:center}
+.fam .l{font:600 14px/1.25 Inter,sans-serif}
+</style>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Animations de physique-chimie</h1>
+    <p class="sub">Toutes les simulations interactives de la classe, classées par domaine. Cliquez sur une famille pour y aller, ou cherchez une notion.</p>
+   </div>
+   <div class="total"><b id="tot">–</b>animations</div>
+  </div>
+  <nav class="fam" id="fam" aria-label="Domaines"></nav>
+ </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.bar .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bar input{flex:1 1 260px;font:16px Inter,sans-serif;padding:11px 14px;border:1.5px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);min-height:44px}
+.bar input:focus{outline:none;border-color:#2b6be4}
+.bar span{color:var(--mut);font-size:14px;white-space:nowrap}
+</style>
+<div class="bar"><div class="wrap">
+ <input id="q" type="search" placeholder="Rechercher : titrage, Young, Lewis, pendule…" aria-label="Rechercher une animation">
+ <span id="cnt"></span>
+</div></div>
+
+<style>
+main.band{padding-top:28px}
+section{margin-bottom:44px}
+section h2{font-size:clamp(24px,3vw,32px);display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:3px solid var(--c);margin-bottom:16px}
+section h2 i{display:grid;place-items:center;color:#fff;background:var(--c);border-radius:9px;width:44px;height:44px;flex:none}
+section h2 small{font:500 15px Inter,sans-serif;color:var(--mut);margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:11px}
+.el{display:flex;flex-direction:column;border:1.5px solid var(--line);border-top:5px solid var(--c);border-radius:10px;background:var(--card);text-decoration:none;overflow:hidden;transition:border-color .15s,transform .15s,box-shadow .15s}
+.el:hover,.el:focus-visible{border-color:var(--c);transform:translateY(-3px);box-shadow:0 8px 22px -12px var(--c)}
+.el:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.el .t{display:flex;align-items:center;gap:6px;padding:7px 9px;min-height:46px;font-size:13.5px;font-weight:600;line-height:1.25}
+.el em{display:block;font-style:normal;font-size:12px;color:var(--mut);font-weight:400}
+.el .im{aspect-ratio:16/10;background:#fff;border-top:1px solid var(--line);overflow:hidden}
+.el .im img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
+.el .ph{aspect-ratio:16/10;border-top:1px solid var(--line);display:grid;place-items:center;color:var(--c);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 7%,var(--card)) 0 14px,color-mix(in srgb,var(--c) 12%,var(--card)) 14px 28px)}
+.el .ph svg{opacity:.75}
+.lv{display:table;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--c);border-radius:5px;padding:1px 7px;margin:0 0 4px;letter-spacing:.01em}
+.lvk{display:flex;flex-wrap:wrap;gap:8px 18px;margin:-6px 0 14px;font-size:14px;color:var(--mut)}
+.lvk span{display:inline-flex;align-items:center;gap:7px}.lvk b{width:14px;height:14px;border-radius:4px;background:var(--l)}
+.el .t>span{display:block}
+.empty{color:var(--mut);padding:40px 0;text-align:center;display:none}
+footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:600px){.fam{grid-template-columns:repeat(2,minmax(0,1fr))}.fam a{min-height:104px}.fam .s{font-size:32px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main class="band"><div class="wrap" id="list"></div><p class="empty" id="empty">Aucune animation ne correspond à cette recherche.</p></main>
+<style>
+footer .q{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:15px;line-height:1.55;color:var(--ink);max-width:none;margin:0 0 6px}
+footer .qa{font-family:Georgia,"Times New Roman",serif;font-size:13.5px;color:var(--ink);margin:0 0 22px}
+footer .au{font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px}
+footer .au b{color:var(--ink)}
+footer .lic{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+footer .lic a{display:inline-flex;align-items:center;gap:3px;text-decoration:none;color:var(--ink);border:1.5px solid var(--ink);border-radius:6px;padding:2px 7px 2px 3px}
+footer .lic i{font:700 10px/1 Inter,sans-serif;font-style:normal;width:20px;height:20px;border-radius:50%;border:1.6px solid var(--ink);display:inline-grid;place-items:center;letter-spacing:-.02em}
+footer .lic b{font:700 12px Inter,sans-serif;margin-left:4px}
+</style>
+<footer class="band"><div class="wrap">
+ <p class="q">« Ne considérez jamais vos études comme un devoir, mais comme une occasion enviable d’apprendre à connaître l’influence libératrice de la beauté dans le royaume de l’esprit, pour votre joie personnelle et au profit de la communauté à laquelle votre œuvre future appartient. »</p>
+ <p class="qa">Albert Einstein à ses étudiants de Princeton — 1933</p>
+ <div class="au"><span><b>Jacquier-Roux Dimitri</b> — Lycée Ella Fitzgerald, Vienne — physique-chimie — <a href="https://ellasciences.jimdofree.com/" target="_blank" rel="noopener" style="color:var(--ink);font-weight:600">ellasciences.jimdofree.com</a></span><span class="lic"><a href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr" target="_blank" rel="license noopener" title="Creative Commons Attribution – Pas d’utilisation commerciale 4.0"><i>cc</i><i>by</i><i>nc</i><b>CC BY-NC 4.0</b></a> Libre de droits d’utilisation à des fins non commerciales.</span></div>
+</div></footer>
+
+<script>
+{
+const A=id=>id.includes('-')?'https://claude.ai/public/artifacts/'+id:'https://claude.ai/artifact/'+id;
+const D=[
+{k:'matiere',s:'Ma',t:'Constitution de la matière',c:'#2b6be4',i:[
+['Atome et ions','6f80ca3c-7fd2-4838-b194-477d7f308811'],
+['Expérience de Rutherford','a2ab17db-293b-42a4-b11c-821c56b08993'],
+['Constructeur d’atome (Lewis)','d94000e9-4c6a-41e4-8414-d924c0929de4'],
+['Modèle et formule de Lewis','146f0f19-9695-4c51-b2dd-cc491ebabfcf'],
+['Construire une formule de Lewis','c4f9ea30-f121-405b-833b-b2c1707852e3'],
+['Polarisation des liaisons','2d1bb65c-2dfa-4226-aa51-adeb82c229d4'],
+['Géométrie VSEPR','81b2b36f-cf94-4bfa-9220-b052d07dcdfc'],
+['Réseaux cristallins','a9691b0a-d09b-422c-b343-b2acc8a125d3'],
+['Cristaux du quotidien','8aAC3VWSgSf337215RD8Z6'],
+['Molécules du quotidien','WU8GZjYi1xirXanX9STJqr'],
+['Volume molaire','FvDuYm5k8RCjTpXSLgPLbu'],
+['Dissolution de NaCl','LZe49AVW4v3wu3o6PnP8zi'],
+['Équation de dissolution et de précipitation','2273ca1c-dd3c-46da-858b-09e96ec53fb5']]},
+{k:'transfo',s:'Tr',t:'Transformations et titrages',c:'#7a3fd1',i:[
+['Tableau d’avancement','cd1b8c7b-0108-4bbb-9f27-655a8f71019a'],
+['Avancement de réaction','Azgjsd3QMoW48m58PodvM1'],
+['Équilibrer des équations rédox','ENwyymYyhsuo6bDochjyjn'],
+['Cinétique d’ordre 1','55f7be87-f458-4d72-aee5-22b9d36ea250'],
+['Mécanismes réactionnels','783c462c-b4b9-4730-bd39-53dd3b7533dc'],
+['Diagramme de prédominance','9gdVQexmkyGFFyu5ZwSYKq'],
+['Titrage colorimétrique','4q7CDgCEWcaoUhktefbQ6m'],
+['Titrage conductimétrique','3e7b3f46-6eb7-4b42-8124-a8cf3022948b'],
+['Titrage pH-métrique','2adcb346-3517-4315-9d74-5c7cca6297b0'],
+['Dosage par étalonnage spectrophotométrique','RYhsTUoMbQvoxbWL3v6jvH'],
+['Dosage par étalonnage conductimétrique','Bo3kCBbzQA8roZ75NdK6xT']]},
+{k:'analyse',s:'An',t:'Analyse, couleur et séparation',c:'#c2347a',i:[
+['Tests d’identification d’ions','APRYf3HdV33v5GM9cXVBHA'],
+['Roue chromatique','VkgG2JekqsTNUSosVzHTXo'],
+['Couleur des objets','c6b1806c-5129-48fa-b5ac-cae6d62b6d55'],
+['Extraction liquide-liquide','Bsha6SvK4pBQBMr3J5bJ3z'],
+['Recristallisation d’un solide','5a96qVUSCyHdQUxxKK7vau']]},
+{k:'appareils',s:'Ap',t:'Appareils de mesure',c:'#0f766e',i:[
+['Réfractomètre — angle limite','4XHxSCmmVSnCqtjDXBkAmE'],
+['CCM et CLC','XFpWrag4TktL86Ue2txYPq'],
+['Chromatographie en phase gazeuse (CPG)','BdAbxEauF8xkeHKPdKxhZX'],
+['Chromatographie liquide haute performance (HPLC)','8MHnBHsvcEMaVMhma3qoxn'],
+['Banc Kofler','UBSCCjQTgjbM5NN74p4VsG'],
+['Évaporateur rotatif (Rotavapor)','6Uk9fJDhNYaEso6uCsUjok']]},
+{k:'spectres',s:'Sp',t:'Spectres',c:'#9333ea',i:[
+['Spectre de masse','85afca54-b3dd-48ee-8960-d6f17bfe3a7a'],
+['Spectres IR de 21 molécules','d599ea86-8ce5-4e5f-bfd4-1283ee09800f'],
+['Spectroscopie RMN du proton','8a8d93dd-59b2-456d-8983-23d5b862ee69']]},
+{k:'piles',s:'Pi',t:'Piles et électrolyses',c:'#0e8a6a',i:[
+['Pile électrochimique','05f0763a-110a-4ca4-82e1-3e1a5a67fb6d'],
+['Électrolyse','c7c4284e-3c70-46c3-8bf5-c36eafbe413e'],
+['Pile à combustible H₂/O₂','c4f84c43-039c-48bf-96d8-17ac7f741873'],
+['Pile à combustible CH₃OH/O₂','3ba7adf5-b277-465d-9d41-e0dc25cb5d22']]},
+{k:'energie',s:'En',t:'Aspects énergétiques',c:'#e0661b',i:[
+['Skieur : énergies et forces','LuceWATtUurumTZMX4EEa5'],
+['Pendule simple : énergies et forces','6brRWQjRdRKY9HYJy7Jvi2']]},
+{k:'mecanique',s:'Mé',t:'Mouvements et champs',c:'#d13438',i:[
+['Chute libre — chronophotographie','d6eb916f-3107-4e08-9fff-22498ad833d6'],
+['Tir balistique — chronophotographie','80c4528c-5968-423f-b8ee-1993face9440'],
+['Masse dans un champ g','a11d6163-54ae-4d86-b910-c1113dc64468'],
+['Champ gravitationnel d’une planète','JEzmqVHvWu2n2CsExDmhMT'],
+['Mesurer G et K — Cavendish et Coulomb','NsNFL87ZiECnBGgy8f6SUF'],
+['Lois de Kepler','SdfGtSYm88yYWWRpqHpf7W'],
+['Champs E et g','UyiRy2tdrJ3k1u8Bff8mnX'],
+['Charges électriques en 3D','SApVuHhqNVF7UMhN7Xu6K3'],
+['Champ magnétique d’un aimant droit (3D)','T5Mp7ZXkZPhotfjW1Jws4T'],
+['Particule dans un champ E','65b826c3-79d1-45e8-9a24-a39308126dcd'],
+['Électroscope','JQMwEti6uuDZWC2jmwVvRD'],
+['Expérience de Millikan','7162e93d-6066-4fe8-bc71-1c2f782774b3'],
+['Expérience de Millikan — simulation et masse d’une goutte','CpaTV32q95WLjqeT7gASKd'],
+['Accélérateur linéaire','K96x1BqL7JKgBBoBwyf8HL'],
+['Spectromètre de masse','0f82928b-421c-406b-a45f-f5801c7d60b9'],
+['Le cyclotron','f355c378-18b5-42f3-999f-61687a32498c'],
+['Tube de Crookes 3D','LXmTkGq78ctsHiw7Cc2a7k']]},
+{k:'electricite',s:'Él',t:'Électricité',c:'#c99a00',i:[
+['Tracé de U = f(I) et P = f(I)','7b0446da-d642-464d-a51b-5b7d5f787ca0'],
+['Capacité du condensateur plan','7ZpPsfJyMzfHC57qYUsNnD'],
+['Circuit RC','7dd5000a-ae70-4067-aa03-5a0e774a8e29'],
+['Effet photoélectrique','8d675f72-651a-4e86-8faa-2c33c29752e2']]},
+{k:'optique',s:'Op',t:'Lentilles et réfraction',c:'#0a8fb8',i:[
+['Loi de la réfraction','DkdFPMBFXdt99L7vDXb6vJ'],
+['Réfraction 3D — demi-disque de Plexiglas','YAQ8G3MiAiNmco6CEMJmuh'],
+['Lentille convergente','JbYoVJX5Dp3HAdS98XHffP'],
+['Lunette astronomique','CRLNVgPDrvN1rPVAQEtPST'],
+['Banc optique 3D','92jx54Km47QLsRoZhmy35k'],
+['Œil réduit','37a252e2-9fde-4877-bb64-a882ffec3adb'],
+['Dispersion de la lumière par un prisme','P1sN4whf2eeRECnrg8tyE1'],
+['Arc-en-ciel : dispersion par une goutte','247afa11-51ea-4840-b665-7e1b6032e400'],
+['Réfraction à travers une lentille convergente','ef31be81-71d9-471a-9893-ce41cb94de67']]},
+{k:'ondes',s:'On',t:'Ondes et spectres',c:'#4b55c9',i:[
+['Ondes mécaniques','7bssBGcHuSwE3GgTZJytoE'],
+['Ondes et déphasage','9009c795-3cae-4c38-a130-481b29451d31'],
+['Effet Doppler','1dT21WSdCJ6UTa2KwkWwAt'],
+['Diffraction : fente ou trou','WjmU5wKx2gDm2v16AFgXbg'],
+['Interférences : fentes d’Young','a8bc3a8c-dd04-4284-898a-22b91ea1d777'],
+['Interférences : trous d’Young','SgYqGBQdjVLLLZgwfo3gSP'],
+['Critère de Rayleigh','fedb899d-9502-493b-a279-2597714fa6f5'],
+['Diffraction de Bragg','c339a3db-060c-4680-8805-cbff37b9909a'],
+['Spectre électromagnétique','C4sTdsovTt5uJ7xEPDMsop'],
+['Spectre','c8a1fe09-82f2-4717-97b7-9bd1dd068bba'],
+['Spectres d’émission et d’absorption','3FQNFQENMVvf2ZvNbYKjiK'],
+['Niveaux d’énergie — absorption et émission (3D)','Vs6KExUWX8gGmuEDSz7RWr'],
+['Corps noir — lois de Wien et de Stefan-Boltzmann','AbctWTNf8EG4A7UtaKvVXw'],
+['Trilatération — GPS 2D et 3D','EauYtxcVPkHGyBf2pQXcq6']]},
+{k:'nucleaire',s:'Nu',t:'Radioactivité et nucléaire',c:'#5f7d1e',i:[
+['Vallée de stabilité — α, β⁻, β⁺','J5dYGMb6HTPXMawav3b34J'],
+['Désintégration radioactive','VVgEWC4MmFm4yknRpRcaYj'],
+['Centrales nucléaires','MbqFRSHrA89S9df1DfZJJm'],
+['Projet ITER','84RbM36n1AvbYKChh4CmfN']]},
+{k:'fluides',s:'Fl',t:'Thermodynamique et fluides',c:'#b5452f',i:[
+['Pression statique des fluides','312f30f2-ab19-46a1-98bf-d8b458e22f3e'],
+['Loi de Mariotte P·V = cste','a63ab7c2-aaf8-4c30-adad-3fc8751cafc1'],
+['Débit volumique','6dc6e1df-937f-4a34-af5d-1bd1f670ce47'],
+['Loi dynamique : tube incliné','15e4bc03-9917-4b01-a95f-df64b5b7e61b'],
+['Café et loi de Newton','7a2ff654-13f2-477e-8d93-341500a19406']]},
+{k:'outilsia',s:'IA',t:'Outils IA pour les élèves',c:'#d9480f',i:[
+['GraphIA — papier millimétré et modélisation','3Wm5uBvq1Tc8cNRnwqJoiy'],
+['PointageIA — chronophotographie et vidéo','1QramHR3DPPRnpDRGqQGRY'],
+['MindMapIA — carte mentale','3whb3KqsL7HD9bBHNnsLTy'],
+['FlashCardIA — cartes de révision','H8DRBcmZdBqPpdDkvomqqU']]},
+{k:'exercices',s:'Ex',t:'Exercices aidés et corrigés',c:'#6b6f7a',i:[
+['Atomes, ions et molécules','SN1PXuaV64UNTQgmpj2vJb','','2nde'],
+['Vitesse, son et lumière','6qyPTmNpqvCf5pCZ7UTPHZ','','2nde'],
+['Spectres lumineux','571BAPj9wXPQDpsNj4ebUA','','2nde'],
+['Quantité de matière, concentrations, dilutions','X5kqk5N3omBbSMdZ4KKDsT','','1re'],
+['Dosages par étalonnage et par titrage','RpzNw1E7SyqGKXja8N1fz8','','1re'],
+['Forces et champs gravitationnel et électrostatique','QnPvpWViS1eGehowmcGSA5','','1re'],
+['Radioactivité et réactions nucléaires','QCuNWMS2s6yPHfSs3RHEnZ','','ES1'],
+['Cristallographie : de l’atome au cristal','WJoktArBbFxjWqZNM6SGDf','','ES1']]},
+{k:'outils',s:'Ou',t:'Outils et grilles',c:'#3d4555',i:[
+['Légender les montages','LjFEXWPX8yPNT6d7HCf3hj'],
+['Éditeur de schémas','6npkvWfYTDPEuy2xuTTCdc'],
+['Grille de compétences expérimentales','411847f3-cd96-456d-a72e-5deb20d9980f'],
+['Grille de compétences info, microcontrôleur','5WSV4LTbtrXLoRLVfdcXh3']]}
+];
+const IC={
+matiere:'<circle cx="12" cy="12" r="2" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',
+transfo:'<path d="M9 2h6M10 2v6L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 8V2"/><path d="M7 15h10"/>',
+analyse:'<path d="M5 3v13a2.5 2.5 0 0 0 5 0V3M3.5 3h8M5 11h5"/><path d="M14 3v13a2.5 2.5 0 0 0 5 0V3M12.5 3h8M14 8h5"/>',
+piles:'<rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 10v4M7 12h4M9 10v4"/>',
+energie:'<path d="M4 3h16M12 3l5 11"/><circle cx="17.5" cy="16" r="2.6" fill="currentColor"/><path d="M5 15a8 8 0 0 0 5 5" stroke-dasharray="2 2.5"/>',
+mecanique:'<path d="M3 20C6 6 14 2 21 14"/><circle cx="3" cy="20" r="1.5" fill="currentColor"/><circle cx="7.5" cy="10" r="1.5" fill="currentColor"/><circle cx="13" cy="6" r="1.5" fill="currentColor"/><circle cx="18.5" cy="9" r="1.5" fill="currentColor"/>',
+electricite:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+optique:'<path d="M12 3c2.5 3 2.5 15 0 18c-2.5-3-2.5-15 0-18z"/><path d="M2 8l10 0 9 6M2 16l10 0 9-2"/>',
+ondes:'<path d="M2 12c2-6 4-6 5 0s3 6 5 0 3-6 5 0 3 6 5 0"/>',
+nucleaire:'<circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 9.5L8.5 3.5A10 10 0 0 0 3 12.5h7zM14 12.5h7a10 10 0 0 0-5.5-9L12 9.5zM10.8 14.2L7.3 20.3a10 10 0 0 0 9.4 0l-3.5-6.1z" fill="currentColor" stroke="none"/>',
+fluides:'<path d="M12 2.5C8 8 6 11 6 14a6 6 0 0 0 12 0c0-3-2-6-6-11.5z"/><path d="M9 15a3 3 0 0 0 3 3"/>',
+exercices:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+outilsia:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/><path d="M5 16l.6 1.4L7 18l-1.4.6L5 20l-.6-1.4L3 18l1.4-.6z"/>',
+appareils:'<path d="M3 15a9 9 0 0 1 18 0"/><path d="M12 15l4.5-5"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/><path d="M6 15h1.5M16.5 15H18M12 7.5V9M7.5 10.5l1 1M16.5 10.5l-1 1M3 19h18"/>',
+spectres:'<path d="M3 20h18M3 20V4"/><path d="M6 20v-4M9 20V8M12 20v-7M15 20V5M18 20v-9"/>',
+outils:'<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 2h6v4H9zM8.5 13l2.5 2.5 4.5-5"/>'};
+const svg=(k,s)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const LV={'2nde':{n:'Seconde',c:'#16a34a'},'1re':{n:'Première',c:'#2563eb'},'ES1':{n:'1ʳᵉ Enseignement scientifique',c:'#7c3aed'},'Tle':{n:'Terminale',c:'#dc2626'}};
+const TH=new Set('AbctWTNf8EG4A7UtaKvVXw,QnPvpWViS1eGehowmcGSA5,7ZpPsfJyMzfHC57qYUsNnD,WJoktArBbFxjWqZNM6SGDf,QCuNWMS2s6yPHfSs3RHEnZ,6qyPTmNpqvCf5pCZ7UTPHZ,571BAPj9wXPQDpsNj4ebUA,NsNFL87ZiECnBGgy8f6SUF,ef31be81-71d9-471a-9893-ce41cb94de67,JbYoVJX5Dp3HAdS98XHffP,CpaTV32q95WLjqeT7gASKd,T5Mp7ZXkZPhotfjW1Jws4T,RpzNw1E7SyqGKXja8N1fz8,5a96qVUSCyHdQUxxKK7vau,8a8d93dd-59b2-456d-8983-23d5b862ee69,85afca54-b3dd-48ee-8960-d6f17bfe3a7a,4XHxSCmmVSnCqtjDXBkAmE,BdAbxEauF8xkeHKPdKxhZX,8MHnBHsvcEMaVMhma3qoxn,UBSCCjQTgjbM5NN74p4VsG,6Uk9fJDhNYaEso6uCsUjok,3Wm5uBvq1Tc8cNRnwqJoiy,1QramHR3DPPRnpDRGqQGRY,H8DRBcmZdBqPpdDkvomqqU,LXmTkGq78ctsHiw7Cc2a7k,CRLNVgPDrvN1rPVAQEtPST,P1sN4whf2eeRECnrg8tyE1,SdfGtSYm88yYWWRpqHpf7W,6f80ca3c-7fd2-4838-b194-477d7f308811,2d1bb65c-2dfa-4226-aa51-adeb82c229d4,c4f9ea30-f121-405b-833b-b2c1707852e3,3whb3KqsL7HD9bBHNnsLTy,37a252e2-9fde-4877-bb64-a882ffec3adb,LuceWATtUurumTZMX4EEa5,6brRWQjRdRKY9HYJy7Jvi2,DkdFPMBFXdt99L7vDXb6vJ,411847f3-cd96-456d-a72e-5deb20d9980f,a8bc3a8c-dd04-4284-898a-22b91ea1d777,c8a1fe09-82f2-4717-97b7-9bd1dd068bba,81b2b36f-cf94-4bfa-9220-b052d07dcdfc,a2ab17db-293b-42a4-b11c-821c56b08993,a9691b0a-d09b-422c-b343-b2acc8a125d3,2273ca1c-dd3c-46da-858b-09e96ec53fb5,d94000e9-4c6a-41e4-8414-d924c0929de4,146f0f19-9695-4c51-b2dd-cc491ebabfcf,e675fc59-8d84-4535-851a-f2a7ce58977a,312f30f2-ab19-46a1-98bf-d8b458e22f3e,a63ab7c2-aaf8-4c30-adad-3fc8751cafc1,6dc6e1df-937f-4a34-af5d-1bd1f670ce47,15e4bc03-9917-4b01-a95f-df64b5b7e61b,7a2ff654-13f2-477e-8d93-341500a19406,247afa11-51ea-4840-b665-7e1b6032e400,9009c795-3cae-4c38-a130-481b29451d31,fedb899d-9502-493b-a279-2597714fa6f5,c339a3db-060c-4680-8805-cbff37b9909a,7dd5000a-ae70-4067-aa03-5a0e774a8e29,7b0446da-d642-464d-a51b-5b7d5f787ca0,8d675f72-651a-4e86-8faa-2c33c29752e2,d6eb916f-3107-4e08-9fff-22498ad833d6,80c4528c-5968-423f-b8ee-1993face9440,a11d6163-54ae-4d86-b910-c1113dc64468,65b826c3-79d1-45e8-9a24-a39308126dcd,7162e93d-6066-4fe8-bc71-1c2f782774b3,K96x1BqL7JKgBBoBwyf8HL,0f82928b-421c-406b-a45f-f5801c7d60b9,f355c378-18b5-42f3-999f-61687a32498c,3ba7adf5-b277-465d-9d41-e0dc25cb5d22,2adcb346-3517-4315-9d74-5c7cca6297b0,3e7b3f46-6eb7-4b42-8124-a8cf3022948b,783c462c-b4b9-4730-bd39-53dd3b7533dc,55f7be87-f458-4d72-aee5-22b9d36ea250,d599ea86-8ce5-4e5f-bfd4-1283ee09800f,c6b1806c-5129-48fa-b5ac-cae6d62b6d55,05f0763a-110a-4ca4-82e1-3e1a5a67fb6d,c7c4284e-3c70-46c3-8bf5-c36eafbe413e,c4f84c43-039c-48bf-96d8-17ac7f741873,cd1b8c7b-0108-4bbb-9f27-655a8f71019a,1dT21WSdCJ6UTa2KwkWwAt,3FQNFQENMVvf2ZvNbYKjiK,4q7CDgCEWcaoUhktefbQ6m,5WSV4LTbtrXLoRLVfdcXh3,6npkvWfYTDPEuy2xuTTCdc,7bssBGcHuSwE3GgTZJytoE,84RbM36n1AvbYKChh4CmfN,8aAC3VWSgSf337215RD8Z6,92jx54Km47QLsRoZhmy35k,9gdVQexmkyGFFyu5ZwSYKq,APRYf3HdV33v5GM9cXVBHA,Azgjsd3QMoW48m58PodvM1,Bo3kCBbzQA8roZ75NdK6xT,Bsha6SvK4pBQBMr3J5bJ3z,C4sTdsovTt5uJ7xEPDMsop,ENwyymYyhsuo6bDochjyjn,EauYtxcVPkHGyBf2pQXcq6,FvDuYm5k8RCjTpXSLgPLbu,J5dYGMb6HTPXMawav3b34J,JEzmqVHvWu2n2CsExDmhMT,JQMwEti6uuDZWC2jmwVvRD,LZe49AVW4v3wu3o6PnP8zi,LjFEXWPX8yPNT6d7HCf3hj,MbqFRSHrA89S9df1DfZJJm,RYhsTUoMbQvoxbWL3v6jvH,SApVuHhqNVF7UMhN7Xu6K3,SN1PXuaV64UNTQgmpj2vJb,SgYqGBQdjVLLLZgwfo3gSP,UyiRy2tdrJ3k1u8Bff8mnX,VVgEWC4MmFm4yknRpRcaYj,VkgG2JekqsTNUSosVzHTXo,Vs6KExUWX8gGmuEDSz7RWr,WU8GZjYi1xirXanX9STJqr,WjmU5wKx2gDm2v16AFgXbg,X5kqk5N3omBbSMdZ4KKDsT,XFpWrag4TktL86Ue2txYPq,YAQ8G3MiAiNmco6CEMJmuh'.split(','));
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sym=t=>{const w=t.normalize('NFD').replace(/[̀-ͯ]/g,'').split(/[^A-Za-z0-9]+/).filter(x=>x.length>2&&!/^(les|des|par|une|dans|loi|lois|aux|sur)$/i.test(x));const a=(w[0]||t)[0].toUpperCase(),b=(w[1]||w[0]||t).slice(w[1]?0:1,w[1]?1:2).toLowerCase();return a+b};
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+let total=0;D.forEach(d=>total+=d.i.length);
+document.getElementById('tot').textContent=total;
+document.getElementById('fam').innerHTML=D.map(d=>`<a href="#${d.k}" style="--c:${d.c}"><span class="n">${d.i.length}</span><span class="s">${svg(d.k,44)}</span><span class="l">${esc(d.t)}</span></a>`).join('');
+document.getElementById('list').innerHTML=D.map(d=>`<section id="${d.k}" style="--c:${d.c}"><h2><i>${svg(d.k,26)}</i>${esc(d.t)}<small>${d.i.length}</small></h2>${d.i.some(x=>x[3])?`<div class="lvk">${Object.keys(LV).map(k=>`<span style="--l:${LV[k].c}"><b></b>${LV[k].n}</span>`).join('')}</div>`:''}<div class="grid">${d.i.map(([t,id,v,lv])=>`<a class="el" href="${A(id)}" target="_blank" rel="noopener"${lv?` style="--c:${LV[lv].c}"`:''} data-q="${esc(norm(t+' '+d.t+(lv?' '+LV[lv].n+' '+lv:'')))}"><span class="t"><span>${lv?`<i class="lv">${LV[lv].n}</i>`:''}${esc(t)}${v?`<em>${esc(v)}</em>`:''}</span></span>${TH.has(id)?`<span class="im"><img src="thumbs/${id}.webp" alt="" loading="lazy" width="640" height="400"></span>`:`<span class="ph">${svg(d.k,48)}</span>`}</a>`).join('')}</div></section>`).join('');
+const q=document.getElementById('q'),cnt=document.getElementById('cnt'),emp=document.getElementById('empty');
+const run=()=>{const v=norm(q.value.trim());let n=0;document.querySelectorAll('section').forEach(s=>{let k=0;s.querySelectorAll('.el').forEach(e=>{const ok=!v||e.dataset.q.includes(v);e.style.display=ok?'':'none';if(ok)k++});s.style.display=k?'':'none';n+=k});cnt.textContent=v?n+' résultat'+(n>1?'s':''):total+' animations';emp.style.display=n?'none':'block'};
+q.addEventListener('input',run);run();
+}
+</script>
+
+<style>
+#pwa-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;display:none;align-items:center;gap:10px;max-width:calc(100% - 24px);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px -10px rgba(0,0,0,.45);font-size:14px;line-height:1.35}
+#pwa-bar.on{display:flex}
+#pwa-bar button{font:600 14px Inter,sans-serif;border:0;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+#pwa-ok{background:#2b6be4;color:#fff}
+#pwa-no{background:transparent;color:inherit;opacity:.75}
+#offline{display:none;background:#fff4d6;color:#5b4300;text-align:center;font-size:14px;padding:8px 16px}
+#offline.on{display:block}
+</style>
+<div id="pwa-bar" role="dialog" aria-live="polite"><span id="pwa-txt"></span><button id="pwa-ok">Installer</button><button id="pwa-no" aria-label="Fermer">✕</button></div>
+<script>
+{
+const bar=document.getElementById('pwa-bar'),txt=document.getElementById('pwa-txt'),ok=document.getElementById('pwa-ok'),no=document.getElementById('pwa-no');
+const off=document.createElement('div');off.id='offline';off.textContent='Hors connexion : la galerie reste consultable, mais les animations s’ouvrent seulement avec Internet.';document.body.prepend(off);
+const net=()=>off.classList.toggle('on',!navigator.onLine);addEventListener('online',net);addEventListener('offline',net);net();
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let seen=false;try{seen=localStorage.getItem('pwa-hint')==='1'}catch(e){}
+const hide=()=>{bar.classList.remove('on');try{localStorage.setItem('pwa-hint','1')}catch(e){}};
+no.onclick=hide;
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(standalone||seen)return;txt.textContent='Installer les animations sur cet appareil ?';ok.style.display='';bar.classList.add('on')});
+ok.onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;hide()};
+addEventListener('appinstalled',hide);
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(ios&&!standalone&&!seen){txt.textContent='Pour installer : bouton Partager, puis « Sur l’écran d’accueil ».';ok.style.display='none';bar.classList.add('on')}
+if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
