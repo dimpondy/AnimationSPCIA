@@ -1,6 +1,6 @@
 /* Service worker — Animations Physique-Chimie
    Pour publier une mise à jour : modifiez la galerie, puis augmentez VERSION ci-dessous. */
-const VERSION = 'v2';
+const VERSION = 'v4';
 const CACHE = 'animations-pc-' + VERSION;
 const PRECACHE = [
 "./",
@@ -53,7 +53,7 @@ const PRECACHE = [
 "thumbs/80c4528c-5968-423f-b8ee-1993face9440.webp",
 "thumbs/81b2b36f-cf94-4bfa-9220-b052d07dcdfc.webp",
 "thumbs/84RbM36n1AvbYKChh4CmfN.webp",
-"thumbs/85afca54-b3dd-48ee-8960-d6f17bfe3a7a.webp",
+"thumbs/QQ3CJzbrCvWNohGRysZWvV.webp",
 "thumbs/8MHnBHsvcEMaVMhma3qoxn.webp",
 "thumbs/8WVPu2N974hUhQ3PAQ8Enz.webp",
 "thumbs/8aAC3VWSgSf337215RD8Z6.webp",
@@ -130,7 +130,7 @@ const PRECACHE = [
 "thumbs/c7c4284e-3c70-46c3-8bf5-c36eafbe413e.webp",
 "thumbs/c8a1fe09-82f2-4717-97b7-9bd1dd068bba.webp",
 "thumbs/cd1b8c7b-0108-4bbb-9f27-655a8f71019a.webp",
-"thumbs/d599ea86-8ce5-4e5f-bfd4-1283ee09800f.webp",
+"thumbs/RibzPxK6Pd5Sd3uyrYocuf.webp",
 "thumbs/d6eb916f-3107-4e08-9fff-22498ad833d6.webp",
 "thumbs/d94000e9-4c6a-41e4-8414-d924c0929de4.webp",
 "thumbs/ef31be81-71d9-471a-9893-ce41cb94de67.webp",
